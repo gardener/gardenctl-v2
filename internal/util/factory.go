@@ -235,5 +235,5 @@ func (f *FactoryImpl) GetSessionID() (string, error) {
 		}
 	}
 
-	return "", fmt.Errorf("environment variable %s is required. Run \"source <(gardenctl rc <shell>)\" to configure your shell automatically", envSessionID)
+	return "", fmt.Errorf("Set %s for this shell or provide a %s containing a UUID. See gardenctl help for shell session setup.", envSessionID, envTermSessionID)
 }
