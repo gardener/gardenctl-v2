@@ -189,8 +189,8 @@ github.com/gardener/gardener-extension-provider-openstack v1.59.1 h1:AT63iFoF3fn
 github.com/gardener/gardener-extension-provider-openstack v1.59.1/go.mod h1:PKR9pTtdDRBWwdGEjEs1wsOoXw0TMvDoCNpGwHQBe9c=
 github.com/gardener/gardener/pkg/apis v1.156.0 h1:/jrw9YHOYFawnN23xmYzw42tKDkqGzkH1jF1PRNf3Do=
 github.com/gardener/gardener/pkg/apis v1.156.0/go.mod h1:2X5uGrZHcDCiSL7W3NiqsAsGd2ejdbtPxeJ9h3UcEDY=
-github.com/gardener/machine-controller-manager v0.63.1 h1:OUlDDARMAqwIH2zyEvMmGTFqc/VgFc0bH1LskhLoGk8=
-github.com/gardener/machine-controller-manager v0.63.1/go.mod h1:MU2Cyrwvh+jYYvRUGxUMx8LNmFUvGog01YHlpsCiRrM=
+github.com/gardener/machine-controller-manager v0.63.2 h1:KEuXZnoMZFcji+6u7/NEQUiYTE+rInL3mRBDKcpaenw=
+github.com/gardener/machine-controller-manager v0.63.2/go.mod h1:MU2Cyrwvh+jYYvRUGxUMx8LNmFUvGog01YHlpsCiRrM=
 github.com/gardener/pvc-autoscaler v0.3.3 h1:lmTseqHOZnvyb3O0plv5Yv9idhgJG473Ba4IwvWxhqI=
 github.com/gardener/pvc-autoscaler v0.3.3/go.mod h1:GVA7q8qiMi2UD/vcCBVbHEUijZvxVqZ1SGqiwKGHTE4=
 github.com/ghodss/yaml v0.0.0-20150909031657-73d445a93680/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
