@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -241,6 +242,21 @@ var _ = Describe("STACKIT Validator", func() {
 						s.Data["serviceaccount.json"] = []byte(getJsonForServiceaccount(sa))
 					},
 					"validation error in field \"privateKey\": field value must start with a PEM BEGIN line",
+				),
+				Entry("serviceaccount.json with a duplicate key",
+					func(s *corev1.Secret) {
+						saJSON := getJsonForServiceaccount(getDefaultSTACKITServiceaccount())
+						s.Data["serviceaccount.json"] = []byte(`{"credentials":{},` + saJSON[1:])
+					},
+					"validation error in field \"serviceaccount.json\": no valid json: duplicate field \"credentials\"",
+				),
+				Entry("serviceaccount.json with a duplicate key in credentials",
+					func(s *corev1.Secret) {
+						saJSON := getJsonForServiceaccount(getDefaultSTACKITServiceaccount())
+						saJSON = strings.Replace(saJSON, `"credentials":{`, `"credentials":{"aud":"https://foo-bar.stackit.cloud",`, 1)
+						s.Data["serviceaccount.json"] = []byte(saJSON)
+					},
+					"validation error in field \"serviceaccount.json\": no valid json: duplicate field \"credentials.aud\"",
 				),
 				Entry("non uuid ad project-id",
 					func(s *corev1.Secret) { s.Data["project-id"] = []byte("foobar") },

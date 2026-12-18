@@ -11,7 +11,6 @@ import (
 	"context"
 	"crypto/rsa"
 	"crypto/x509"
-	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"maps"
@@ -22,6 +21,7 @@ import (
 	gardensecurityv1alpha1 "github.com/gardener/gardener/pkg/apis/security/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/utils/ptr"
+	"sigs.k8s.io/json"
 
 	"github.com/gardener/gardenctl-v2/pkg/provider/common/allowpattern"
 	"github.com/gardener/gardenctl-v2/pkg/provider/common/credvalidate"
@@ -146,9 +146,15 @@ func validateSTACKITServiceaccount(v *credvalidate.BaseValidator, field string, 
 
 	fields := make(map[string]interface{})
 
-	err = json.Unmarshal([]byte(str), &fields)
+	// The JSON is passed on to the STACKIT CLI as it is. JSON parsers do not agree on which value of a
+	// duplicate key they use, so reject duplicates: the CLI must not read a key differently than it was validated here.
+	duplicateErrs, err := json.UnmarshalStrict([]byte(str), &fields, json.DisallowDuplicateFields)
 	if err != nil {
 		return credvalidate.NewFieldError(field, fmt.Sprintf("no valid json %v", err), nil, nonSensitive)
+	}
+
+	if len(duplicateErrs) > 0 {
+		return credvalidate.NewFieldError(field, fmt.Sprintf("no valid json: %v", duplicateErrs[0]), nil, nonSensitive)
 	}
 
 	serviceAccountRegistry := map[string]credvalidate.FieldRule{
