@@ -72,11 +72,12 @@ func getDefaultSTACKITServiceaccount() map[string]interface{} {
 		"keyAlgorithm": "RSA_2048",
 		"active":       true,
 		"credentials": map[string]interface{}{
-			"kid":        uuid.New().String(),
-			"iss":        "foo-bar@sa.stackit.cloud",
-			"sub":        uuid.New().String(),
-			"aud":        "https://foo-bar.stackit.cloud",
-			"privateKey": privateKey,
+			"kid":           uuid.New().String(),
+			"iss":           "foo-bar@sa.stackit.cloud",
+			"sub":           uuid.New().String(),
+			"aud":           "https://foo-bar.stackit.cloud",
+			"tokenEndpoint": "https://accounts.stackit.cloud/oauth/v2/token",
+			"privateKey":    privateKey,
 		},
 	}
 }

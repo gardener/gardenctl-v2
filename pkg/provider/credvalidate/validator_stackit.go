@@ -112,19 +112,21 @@ func DefaultSTACKITAllowedPatterns() []allowpattern.Pattern {
 func GetSTACKITValidationContext() *allowpattern.ValidationContext {
 	return &allowpattern.ValidationContext{
 		AllowedRegexFields: map[string]bool{
-			"project-id":   true,
-			"id":           true,
-			"sub":          true,
-			"kid":          true,
-			"keyType":      true,
-			"keyOrigin":    true,
-			"keyAlgorithm": true,
-			"iss":          true,
-			"aud":          true,
+			"project-id":    true,
+			"id":            true,
+			"sub":           true,
+			"kid":           true,
+			"keyType":       true,
+			"keyOrigin":     true,
+			"keyAlgorithm":  true,
+			"iss":           true,
+			"aud":           true,
+			"tokenEndpoint": true,
 		},
 		StrictHTTPS: true,
 		AllowedUserConfigurableFields: map[string]bool{
-			"aud": true,
+			"aud":           true,
+			"tokenEndpoint": true,
 		},
 	}
 }
@@ -174,11 +176,12 @@ func validateSTACKITServiceaccountCredentials(v *credvalidate.BaseValidator, fie
 	}
 
 	serviceAccountCredentialsRegistry := map[string]credvalidate.FieldRule{
-		"kid":        {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
-		"iss":        {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
-		"sub":        {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
-		"aud":        {Required: true, Validator: validateSTACKITServiceaccountCredentialsAud, NonSensitive: true},
-		"privateKey": {Required: true, Validator: validateSTACKITPrivateKey, NonSensitive: true},
+		"kid":           {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
+		"iss":           {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
+		"sub":           {Required: true, Validator: credvalidate.ValidateStringWithPattern(credvalidate.MatchRegexValuePattern), NonSensitive: true},
+		"aud":           {Required: true, Validator: validateSTACKITServiceaccountCredentialsAud, NonSensitive: true},
+		"privateKey":    {Required: true, Validator: validateSTACKITPrivateKey, NonSensitive: true},
+		"tokenEndpoint": {Required: false, Validator: validateSTACKITServiceaccountCredentialsTokenEndpoint, NonSensitive: true},
 	}
 
 	// Validate the nested service account credentials JSON using the base validator
@@ -216,6 +219,46 @@ func validateSTACKITServiceaccountCredentialsAud(v *credvalidate.BaseValidator, 
 
 	if u.Scheme != "https" {
 		return credvalidate.NewFieldError(field, "field is using a url without https", err, nonSensitive)
+	}
+
+	return nil
+}
+
+// validateSTACKITServiceaccountCredentialsTokenEndpoint validates the tokenEndpoint field.
+// 1. validate against MatchRegexValuePattern which can be set by flag or in the config.
+// 2. validate against MatchURIPattern which can be set by flag or in the config.
+// 3. default to https and accounts.stackit.cloud/oauth/v2/token suffix.
+func validateSTACKITServiceaccountCredentialsTokenEndpoint(v *credvalidate.BaseValidator, field string, val any, all map[string]any, nonSensitive bool) error {
+	str, err := credvalidate.AssertStringWithPrintableCheck(field, val, nonSensitive)
+	if err != nil {
+		return err
+	}
+
+	err = v.ValidateFieldPattern(field, str, all, credvalidate.MatchRegexValuePattern, nonSensitive)
+	if err == nil {
+		return nil
+	}
+
+	err = v.ValidateFieldPattern(field, str, all, credvalidate.MatchURIPattern, nonSensitive)
+	if err == nil {
+		return nil
+	}
+
+	u, err := url.Parse(str)
+	if err != nil {
+		return credvalidate.NewFieldError(field, "field cannot be parsed as url", err, nonSensitive)
+	}
+
+	if u.Hostname() != "accounts.stackit.cloud" {
+		return credvalidate.NewFieldError(field, "url host must be accounts.stackit.cloud", nil, nonSensitive)
+	}
+
+	if u.Scheme != "https" {
+		return credvalidate.NewFieldError(field, "field is using a url without https", nil, nonSensitive)
+	}
+
+	if u.Path != "/oauth/v2/token" {
+		return credvalidate.NewFieldError(field, "url path must be /oauth/v2/token", nil, nonSensitive)
 	}
 
 	return nil
