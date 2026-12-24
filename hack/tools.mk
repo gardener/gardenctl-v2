@@ -13,7 +13,7 @@ MOCKGEN                    := $(TOOLS_BIN_DIR)/mockgen
 
 # default tool versions
 # renovate: datasource=github-releases depName=securego/gosec
-GOSEC_VERSION ?= v2.30.0
+GOSEC_VERSION ?= v2.31.0
 # renovate: datasource=github-releases depName=golangci/golangci-lint
 GOLANGCI_LINT_VERSION ?= v2.16.0
 
