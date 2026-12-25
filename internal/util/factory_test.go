@@ -180,7 +180,7 @@ var _ = Describe("Factory", func() {
 
 						_, err := factory.GetSessionID()
 						Expect(err).To(HaveOccurred())
-						Expect(err.Error()).To(ContainSubstring("environment variable GCTL_SESSION_ID is required"))
+						Expect(err).To(MatchError("Set GCTL_SESSION_ID for this shell or provide a TERM_SESSION_ID containing a UUID. See gardenctl help for shell session setup."))
 					},
 					Entry("invalid TERM_SESSION_ID without UUID", testCase{
 						name:          "invalid without UUID",
@@ -211,7 +211,7 @@ var _ = Describe("Factory", func() {
 			It("should return an error", func() {
 				_, err := factory.GetSessionID()
 				Expect(err).To(HaveOccurred())
-				Expect(err.Error()).To(ContainSubstring("environment variable GCTL_SESSION_ID is required"))
+				Expect(err).To(MatchError("Set GCTL_SESSION_ID for this shell or provide a TERM_SESSION_ID containing a UUID. See gardenctl help for shell session setup."))
 			})
 		})
 
