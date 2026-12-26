@@ -67,10 +67,10 @@ jobs:
             chocolatey-packages
           permission-contents: write
 
-      - uses: gardener/cc-utils/.github/actions/trusted-checkout@08c267ab981b54225f5958b53ffe6970054f241c # 1.2895.0
+      - uses: gardener/cc-utils/.github/actions/trusted-checkout@c727fb89026532bf999bb5b1fe0588270e74bc55 # 1.2897.0
       - name: download-component-descriptor-artifact
         if: ${{ inputs.component-descriptor-artifact != '' }}
-        uses: gardener/cc-utils/.github/actions/download-artifact@08c267ab981b54225f5958b53ffe6970054f241c # 1.2895.0
+        uses: gardener/cc-utils/.github/actions/download-artifact@c727fb89026532bf999bb5b1fe0588270e74bc55 # 1.2897.0
         with:
           name: ${{ inputs.component-descriptor-artifact }}
           path: /tmp/cd-artifact
